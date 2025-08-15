@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Khayrah — Comfort Finder</title>
+<style>
+  /* Calmer indigo/teal theme */
+  :root{
+    --bg:#0b1020;      /* deep night */
+    --panel:#141a30;   /* card */
+    --panel2:#12172b;  /* toolbar */
+    --text:#eaf1ff;
+    --muted:#a3add0;
+    --accent:#22d3ee;  /* teal */
+    --accent-2:#8b5cf6;/* indigo */
+    --line:#27305a;
+    --pill:#0f1430;
+    --pill-line:#2e3970;
+    --active-text:#04121a;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0;background:radial-gradient(1200px 600px at 20% -10%, #0f1a3a, transparent),
+                       radial-gradient(1000px 500px at 100% -20%, #0c1530, transparent),
+                       var(--bg);
+    color:var(--text);
+    font:17px/1.6 ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, "Helvetica Neue", Arial;
+  }
+  .wrap{max-width:1100px;margin:32px auto;padding:0 20px}
+  h1{
+    margin:.1em 0 .15em;
+    font-weight:900; letter-spacing:.2px;
+    background:linear-gradient(90deg,var(--accent),var(--accent-2));
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+  }
+  .sub{color:var(--muted);margin:2px 0 18px;font-weight:700}
+
+  /* Arabic text gets strong font fallbacks */
+  .ar{
+    direction:rtl;font-weight:800;margin:8px 0;font-size:20px;
+    font-family: "Amiri","Scheherazade New","Noto Naskh Arabic","Noto Kufi Arabic","Arabic Typesetting","Segoe UI","Arial",serif;
+  }
+
+  /* Toolbar */
+  .toolbar{
+    display:flex;flex-wrap:wrap;gap:10px;align-items:center;
+    background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:12px;
+  }
+  select,button{
+    padding:12px 12px;border-radius:12px;border:1px solid var(--line);
+    background:#12182e;color:var(--text);font-weight:600
+  }
+  select{min-width:260px}
+  .btn{
+    cursor:pointer;background:linear-gradient(90deg,var(--accent),#38bdf8);
+    border-color:transparent;color:var(--active-text);font-weight:900
+  }
+  .btn:active{transform:translateY(1px)}
+  .ghost{background:var(--pill);border-color:var(--pill-line)}
+  .ghost:hover{border-color:#3c4782}
+  .toolbar-spacer{flex:1}
+
+  /* Tabs + chips */
+  .tabs{display:flex;gap:8px;margin:14px 0 8px}
+  .tab{cursor:pointer;padding:8px 14px;border-radius:999px;border:1px solid var(--pill-line);background:var(--pill);color:var(--text);font-weight:700}
+  .tab.active{background:linear-gradient(90deg,var(--accent),var(--accent-2));border-color:transparent;color:#05101a}
+
+  .chiprow{
+    display:flex;gap:10px;overflow-x:auto;padding:10px;border:1px solid var(--line);
+    border-radius:16px;background:var(--panel2);scroll-snap-type:x proximity
+  }
+  .chip{
+    flex:0 0 auto;scroll-snap-align:start;display:inline-flex;align-items:center;gap:10px;
+    padding:10px 14px;border-radius:999px;border:1px solid var(--pill-line);
+    background:var(--pill);color:var(--text);cursor:pointer;font-size:16px;
+    transition:transform .06s ease, box-shadow .2s ease, background .2s ease, color .2s ease, border-color .2s ease;
+  }
+  .chip:active{transform:scale(.98)}
+  .chip span{font-size:20px}
+
+  /* Active chip highlight */
+  .chip.active{
+    background:linear-gradient(90deg,var(--accent),var(--accent-2));
+    color:var(--active-text);
+    border-color:transparent;
+    box-shadow:0 0 0 3px rgba(34,211,238,.25), 0 0 16px rgba(139,92,246,.35);
+    animation:pulse 900ms ease-out 1;
+    transform:scale(1.02);
+  }
+  @keyframes pulse{
+    0%{box-shadow:0 0 0 0 rgba(34,211,238,.5)}
+    100%{box-shadow:0 0 0 10px rgba(34,211,238,0)}
+  }
+
+  /* Cards */
+  .card{
+    background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;
+    box-shadow:0 10px 26px rgba(0,0,0,.35)
+  }
+  .badge{display:inline-block;font-size:11px;font-weight:900;padding:4px 10px;border-radius:999px;border:1px solid #3b3f64;color:#dfe5ff;background:#0f1430}
+  .ref{color:var(--muted);font-size:12px}
+  .en{opacity:.98}
+  .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+
+  /* Layout: Row A (Qur'an | Player), Row B (Hadith | Teaching | Dua) */
+  .rowA{display:grid;gap:16px;margin-top:16px;grid-template-columns:1fr}
+  .rowB{display:grid;gap:16px;margin-top:16px;grid-template-columns:1fr}
+  @media (min-width:860px){
+    .rowA{grid-template-columns:1.25fr .75fr}
+    .rowB{grid-template-columns:1fr 1fr 1fr}
+  }
+  audio{width:100%}
+
+  footer{color:var(--muted);font-size:12px;text-align:center;margin:16px 0}
+
+  /* Print */
+  @media print{
+    body{background:#fff;color:#000}
+    .toolbar,.tabs,.chiprow,footer,.row button{display:none!important}
+    .wrap{max-width:none;margin:0;padding:0}
+    .card{break-inside:avoid;border-color:#ccc;box-shadow:none}
+  }
+</style>
+</head>
+<body>
+  <main class="wrap">
+    <h1>Khayrah — Comfort Finder</h1>
+    <p class="sub">How are you feeling? Despair not.</p>
+
+    <!-- Feelings toolbar -->
+    <div class="toolbar">
+      <select id="feelingSelect"><option value="">— Select a feeling —</option></select>
+      <button id="findBtn" class="btn">Find comfort</button>
+      <span class="toolbar-spacer"></span>
+      <button id="printBtn" class="ghost">🖨️ Print / Save PDF</button>
+    </div>
+
+    <!-- Tabs + chips -->
+    <div class="tabs" id="tabs"></div>
+    <div class="chiprow" id="chiprow"></div>
+
+    <!-- Row 1: Qur’an (left) + Player (right) -->
+    <section class="rowA">
+      <article class="card" id="quranCard">
+        <span class="badge">Qur’an</span>
+        <div class="ar" id="quranAr">Select a feeling above.</div>
+        <div class="en" id="quranEn"></div>
+        <div class="ref" id="quranRef"></div>
+        <div class="row">
+          <button class="ghost" id="quranRead">🔊 Read</button>
+          <button class="ghost" id="quranCopy">📋 Copy</button>
+        </div>
+      </article>
+
+      <article class="card" id="playerCard">
+        <div class="row" style="margin-top:0">
+          <button class="ghost" id="playBtn">▶ Play current verse(s)</button>
+          <button class="ghost" id="stopBtn">⏹ Stop</button>
+        </div>
+        <audio id="player" preload="none" controls></audio>
+        <div class="ref" id="nowPlaying"></div>
+      </article>
+    </section>
+
+    <!-- Row 2: Hadith | Teaching | Dua -->
+    <section class="rowB">
+      <article class="card" id="hadithCard">
+        <span class="badge">Hadith</span>
+        <div class="en" id="hadithText"></div>
+        <div class="ref" id="hadithRef"></div>
+        <div class="row">
+          <button class="ghost" id="hadithRead">🔊 Read</button>
+          <button class="ghost" id="hadithCopy">📋 Copy</button>
+        </div>
+      </article>
+
+      <article class="card" id="teachCard">
+        <span class="badge">Teaching</span>
+        <div class="en"><b id="teachBy">—</b>: <span id="teachText"></span> <span class="ref">(adapted)</span></div>
+        <div class="row">
+          <button class="ghost" id="teachRead">🔊 Read</button>
+          <button class="ghost" id="teachCopy">📋 Copy</button>
+        </div>
+      </article>
+
+      <article class="card" id="duaCard">
+        <span class="badge">Dua</span>
+        <div class="ar" id="duaAr"></div>
+        <div class="en"><i>Transliteration:</i> <span id="duaTr"></span></div>
+        <div class="en"><i>Translation:</i> <span id="duaEn"></span></div>
+        <div class="row">
+          <!-- Arabic read removed per request -->
+          <button class="ghost" id="duaReadEn">🔊 Read (English)</button>
+          <button class="ghost" id="duaCopy">📋 Copy</button>
+        </div>
+      </article>
+    </section>
+
+    <div style="margin-top:18px;color:var(--muted);text-align:center">
+      Qur’an with Al-Ḥuṣarī recitation • Hadith • Classical teachings (adapted) • Dua with transliteration & translation.
+    </div>
+
+    <footer>Made for reflection, not diagnosis. Audio streams from EveryAyah (Ḥuṣarī 128kbps).</footer>
+  </main>
+
+<script>
+/* ---------- helpers ---------- */
+function ayahMp3(s,a){return `https://www.everyayah.com/data/Husary_128kbps/${String(s).padStart(3,'0')}${String(a).padStart(3,'0')}.mp3`}
+function parseRefToAyahs(ref){
+  const m=(ref||'').match(/Q\s*([0-9]+)\s*:\s*([0-9]+)(?:\s*[–-]\s*([0-9]+))?/i);
+  if(!m) return []; const s=+m[1],a1=+m[2],a2=m[3]?+m[3]:a1; const out=[]; for(let a=a1;a<=a2;a++) out.push({s,a}); return out;
+}
+function tts(text){ if(!('speechSynthesis'in window)) return alert('Speech not supported'); speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(text); u.rate=.95; speechSynthesis.speak(u); }
+function copyText(t){ navigator.clipboard?.writeText(t); }
+
+/* ---------- feelings groups ---------- */
+const FEELINGS={
+  Positive:[
+    {key:'happy',emoji:'😊',label:'Happy'},{key:'grateful',emoji:'🙏',label:'Grateful'},
+    {key:'hopeful',emoji:'🌱',label:'Hopeful'},{key:'content',emoji:'😌',label:'Content'},
+    {key:'excited',emoji:'🤩',label:'Excited'},{key:'proud',emoji:'🏆',label:'Proud'},
+    {key:'peaceful',emoji:'🕊️',label:'Peaceful'},{key:'inspired',emoji:'✨',label:'Inspired'},
+    {key:'merciful',emoji:'🫶',label:'Merciful'},{key:'forgiving',emoji:'🤝',label:'Forgiving'},
+    {key:'patient',emoji:'🌿',label:'Patient'},{key:'satisfied',emoji:'🙂',label:'Satisfied'},
+    {key:'determined',emoji:'💪',label:'Determined'},{key:'eager',emoji:'🚀',label:'Eager'},
+  ],
+  Negative:[
+    {key:'sad',emoji:'😢',label:'Sad'},{key:'stressed',emoji:'😰',label:'Stressed'},
+    {key:'worried',emoji:'😟',label:'Worried'},{key:'afraid',emoji:'😨',label:'Afraid'},
+    {key:'angry',emoji:'😡',label:'Angry'},{key:'lonely',emoji:'🥺',label:'Lonely'},
+    {key:'burnout',emoji:'🥱',label:'Burnt out'},{key:'guilty',emoji:'😔',label:'Guilty'},
+    {key:'jealous',emoji:'🧿',label:'Jealous'},{key:'impatient',emoji:'⏳',label:'Impatient'},
+    {key:'overwhelmed',emoji:'🌊',label:'Overwhelmed'},{key:'ashamed',emoji:'🙈',label:'Ashamed'},
+    {key:'disappointed',emoji:'😞',label:'Disappointed'},{key:'exhausted',emoji:'🥵',label:'Exhausted'},
+    {key:'insecure',emoji:'😬',label:'Insecure'},{key:'remorseful',emoji:'😥',label:'Remorseful'},
+    {key:'restless',emoji:'😵‍💫',label:'Restless'},
+  ],
+  "Neutral / Mixed":[
+    {key:'curious',emoji:'🤔',label:'Curious'},{key:'bored',emoji:'😐',label:'Bored'},
+    {key:'surprised',emoji:'😮',label:'Surprised'},{key:'confused',emoji:'😕',label:'Confused'},
+    {key:'thoughtful',emoji:'🧐',label:'Thoughtful'},{key:'nostalgic',emoji:'🕰️',label:'Nostalgic'},
+    {key:'reflective',emoji:'📖',label:'Reflective'},{key:'trusting',emoji:'🤝',label:'Trusting'},
+  ]
+};
+
+/* ---------- FULL dataset (Arabic + transliteration + translation) ---------- */
+const D={
+  happy:{quran:{ar:"قُلْ بِفَضْلِ ٱللَّهِ وَبِرَحْمَتِهِ فَبِذَٰلِكَ فَلْيَفْرَحُوا",en:"Say: In the bounty and mercy of Allah—let them rejoice.",ref:"Q 10:58"},hadith:{en:"Beloved deeds to Allah are those done consistently, even if small.",ref:"Bukhārī/Muslim (paraphr.)"},dua:{ar:"اللهم اجعل سرورنا بطاعتك",tr:"Allāhumma’jʿal surūranā bi-ṭāʿatik",en:"O Allah, make our joy in obeying You."},teaching:{by:"Ibn al-Qayyim (adapted)",text:"Let joy be gratitude and obedience; happiness grows when it points back to the Giver."}},
+  grateful:{quran:{ar:"لَئِن شَكَرْتُمْ لَأَزِيدَنَّكُمْ",en:"If you are grateful, I will surely increase you.",ref:"Q 14:7"},hadith:{en:"Whoever is not grateful to people is not grateful to Allah.",ref:"Tirmidhī 1954 (paraphr.)"},dua:{ar:"اللهم أعنّي على ذكرك وشكرك وحسن عبادتك",tr:"Allāhumma aʿinnī ʿalā dhikrika wa shukrika wa ḥusni ʿibādatik",en:"O Allah, help me remember You, thank You, and worship You beautifully."},teaching:{by:"al-Ghazālī (adapted)",text:"Gratitude has three parts: recognition, praise, and using gifts in the path of the Giver."}},
+  hopeful:{quran:{ar:"لَا تَقْنَطُوا مِن رَّحْمَةِ ٱللَّهِ",en:"Do not despair of Allah’s mercy.",ref:"Q 39:53"},hadith:{en:"Allah is more joyful with the repentance of His servant than one who finds his lost mount.",ref:"Muslim 2747 (paraphr.)"},dua:{ar:"رَبِّ لَا تَذَرْنِي فَرْدًا وَأَنتَ خَيْرُ ٱلْوَارِثِينَ",tr:"Rabbī lā tadhar’nī fardan wa anta khayru’l-wārithīn",en:"My Lord, leave me not alone; You are the best of inheritors."},teaching:{by:"Rūmī (adapted)",text:"Hope is the door that opens when the heart turns back toward its Source."}},
+  content:{quran:{ar:"مَا أَصَابَنَا إِلَّا مَا كَتَبَ ٱللَّهُ لَنَا",en:"Nothing will befall us except what Allah has written for us.",ref:"Q 9:51"},hadith:{en:"Richness is the richness of the soul.",ref:"Bukhārī/Muslim (paraphr.)"},dua:{ar:"اللهم ارزقني قناعةً بما رزقتني",tr:"Allāhumma’rzuqnī qanāʿatan bimā razaqtanī",en:"O Allah, grant me contentment with what You have provided."},teaching:{by:"ʿAlī ibn Abī Ṭālib (attr.)",text:"Contentment is a treasure that never runs out."}},
+  excited:{quran:{ar:"فَبِذَٰلِكَ فَلْيَفْرَحُوا هُوَ خَيْرٌ مِّمَّا يَجْمَعُونَ",en:"In that mercy, let them rejoice; it is better than what they amass.",ref:"Q 10:58"},hadith:{en:"Give glad tidings and do not repel.",ref:"Bukhārī (paraphr.)"},dua:{ar:"اللهم بارِك لنا في أوقاتنا وأعمالنا",tr:"Allāhumma bārik lanā fī awqātinā wa aʿmālinā",en:"O Allah, bless our time and our deeds."},teaching:{by:"Ibn al-Qayyim (adapted)",text:"Channel zeal into what endures; joy grows when tied to purpose and remembrance."}},
+  proud:{quran:{ar:"وَلَا تَمْشِ فِي ٱلْأَرْضِ مَرَحًا",en:"Do not walk arrogantly upon the earth.",ref:"Q 31:18"},hadith:{en:"None with an atom’s weight of arrogance enters Paradise.",ref:"Muslim (paraphr.)"},dua:{ar:"اللهم جنّبني الكِبر واهدِ قلبي للتواضع",tr:"Allāhumma jannibnī’l-kibr wahdi qalbī li’t-tawāḍuʿ",en:"O Allah, keep me away from arrogance and guide my heart to humility."},teaching:{by:"al-Ghazālī (adapted)",text:"Humility protects deeds; remember the Giver behind every gift."}},
+  peaceful:{quran:{ar:"أَلَا بِذِكْرِ ٱللَّهِ تَطْمَئِنُّ ٱلْقُلُوبُ",en:"In the remembrance of Allah do hearts find rest.",ref:"Q 13:28"},hadith:{en:"Spread salām among you.",ref:"Muslim (paraphr.)"},dua:{ar:"اللهم أنزل السكينة على قلوبنا",tr:"Allāhumma anzil as-sakīnah ʿalā qulūbinā",en:"O Allah, send tranquility upon our hearts."},teaching:{by:"Abū Zayd al-Balkhī (adapted)",text:"Calm grows by steady practices: breath, prayer, routine, and hopeful thoughts."}},
+  inspired:{quran:{ar:"وَقُل رَّبِّ زِدْنِي عِلْمًا",en:"My Lord, increase me in knowledge.",ref:"Q 20:114"},hadith:{en:"Who follows a path seeking knowledge, Allah eases a path to Paradise.",ref:"Muslim (paraphr.)"},dua:{ar:"اللهم افتح لنا أبواب الحكمة",tr:"Allāhumma’ftaḥ lanā abwāba’l-ḥikmah",en:"O Allah, open for us the doors of wisdom."},teaching:{by:"al-Ghazālī (adapted)",text:"Knowledge that reforms the heart and guides action is light."}},
+  merciful:{quran:{ar:"ٱرْحَمُوا مَن فِي ٱلْأَرْضِ يَرْحَمْكُم مَّن فِي ٱلسَّمَاءِ",en:"Show mercy to those on earth and the One above will show you mercy.",ref:"Tirmidhī (paraphr.)"},hadith:{en:"The Merciful shows mercy to the merciful.",ref:"Tirmidhī (paraphr.)"},dua:{ar:"اللهم ارزقنا قلوبًا رحيمة",tr:"Allāhumma’rzuqnā qulūban raḥīmah",en:"O Allah, grant us merciful hearts."},teaching:{by:"Rūmī (adapted)",text:"Mercy is the fragrance of the soul—let it spread from you to you."}},
+  forgiving:{quran:{ar:"وَلْيَعْفُوا وَلْيَصْفَحُوا",en:"Let them pardon and overlook.",ref:"Q 24:22"},hadith:{en:"Charity does not decrease wealth; Allah increases a servant in honor when he forgives.",ref:"Muslim (paraphr.)"},dua:{ar:"اللهم اجعلني من العافين عن الناس",tr:"Allāhumma’jʿalnī mina’l-ʿāfīn ʿani’n-nās",en:"O Allah, make me among those who pardon people."},teaching:{by:"Ibn al-Qayyim (adapted)",text:"Forgiveness frees the forgiver first; the heart lightens by letting go."}},
+  patient:{quran:{ar:"إِنَّ ٱللَّهَ مَعَ ٱلصَّابِرِينَ",en:"Indeed, Allah is with the patient.",ref:"Q 2:153"},hadith:{en:"No gift better or more expansive than patience.",ref:"Bukhārī/Muslim (paraphr.)"},dua:{ar:"رَبَّنَا أَفْرِغْ عَلَيْنَا صَبْرًا",tr:"Rabbana afrigh ʿalaynā ṣabran",en:"Our Lord, pour upon us patience."},teaching:{by:"al-Ghazālī (adapted)",text:"Patience is holding steady with trust in Allah until the path opens."}},
+  satisfied:{quran:{ar:"رَّضِيَ ٱللَّهُ عَنْهُمْ وَرَضُوا عَنْهُ",en:"Allah is pleased with them, and they with Him.",ref:"Q 5:119"},hadith:{en:"He has tasted faith who is pleased with Allah as Lord.",ref:"Muslim (paraphr.)"},dua:{ar:"اللهم ارزقني الرضا بعد القضاء",tr:"Allāhumma’rzuqnī ar-riḍā baʿda’l-qaḍāʾ",en:"O Allah, grant me contentment after Your decree."},teaching:{by:"Ibn al-Qayyim (adapted)",text:"Riḍā (contentment) is the heart resting with Allah’s choice."}},
+  determined:{quran:{ar:"فَإِذَا فَرَغْتَ فَٱنصَبْ • وَإِلَىٰ رَبِّكَ فَٱرْغَب",en:"When you are done, keep striving—and to your Lord turn your longing.",ref:"Q 94:7–8"},hadith:{en:"Be eager for what benefits you; seek Allah’s help, and do not give up.",ref:"Muslim (paraphr.)"},dua:{ar:"رَبِّ اشْرَحْ لِي صَدْرِي وَيَسِّرْ لِي أَمْرِي",tr:"Rabbi’shraḥ lī ṣadrī wa yassir lī amrī",en:"My Lord, expand my chest and ease my task."},teaching:{by:"Ibn al-Qayyim (adapted)",text:"Resolve is fed by sincere aim and steady remembrance."}},
+  eager:{quran:{ar:"سَابِقُوا إِلَىٰ مَغْفِرَةٍ مِّن رَّبِّكُمْ",en:"Race to forgiveness from your Lord.",ref:"Q 57:21"},hadith:{en:"Hasten to do good deeds before trials come.",ref:"Muslim (paraphr.)"},dua:{ar:"اللهم عجِّل لنا بالخيرات",tr:"Allāhumma ʿajjil lanā bil-khayrāt",en:"O Allah, hasten good for us."},teaching:{by:"al-Ghazālī (adapted)",text:"When a door of good opens, walk it quickly—hesitation is loss."}},
+
+  sad:{quran:{ar:"فَإِنَّ مَعَ ٱلْعُسْرِ يُسْرًا • إِنَّ مَعَ ٱلْعُسْرِ يُسْرًا",en:"With hardship comes ease; with hardship comes ease.",ref:"Q 94:5–6"},hadith:{en:"Relief comes with affliction; with hardship comes ease.",ref:"Tirmidhī (paraphr.)"},dua:{ar:"اللهم آجرني في مصيبتي واخلف لي خيرًا منها",tr:"Allāhumma ājirnī fī muṣībatī wakhluf lī khayran minhā",en:"O Allah, reward me in my calamity and give me better in exchange."},teaching:{by:"Yaʿqūb (Qur’anic story, adapted)",text:"Give your grief to Allah in private complaint and seek Him with patience."}},
+  stressed:{quran:{ar:"وَاسْتَعِينُوا بِٱلصَّبْرِ وَٱلصَّلَاةِ",en:"Seek help through patience and prayer.",ref:"Q 2:45"},hadith:{en:"The strong one is the one who controls himself when angry.",ref:"Muslim 2609 (paraphr.)"},dua:{ar:"حَسْبُنَا اللَّهُ وَنِعْمَ الْوَكِيلُ",tr:"Ḥasbunallāhu wa niʿma’l-wakīل",en:"Allah is sufficient for us, and the best Disposer of affairs."},teaching:{by:"al-Ghazālī (adapted)",text:"Pause—wuḍū’, two rakʿāt, dhikr; then take the next right task."}},
+  worried:{quran:{ar:"وَمَن يَتَوَكَّلْ عَلَى ٱللَّهِ فَهُوَ حَسْبُهُ",en:"Whoever relies upon Allah—He is sufficient for him.",ref:"Q 65:3"},hadith:{en:"Tie your camel, then trust in Allah.",ref:"Tirmidhī 2517 (paraphr.)"},dua:{ar:"اللهم اكفِني بحلالك عن حرامك واغنِني بفضلك عمّن سواك",tr:"Allāhumma’kfinī bi-ḥalālika ʿan ḥarāmik, wa aghninī bifaḍlika ʿamman siwāk",en:"O Allah, suffice me with what is lawful over what is unlawful, and enrich me by Your bounty from all others."},teaching:{by:"Ibn al-Qayyim (adapted)",text:"Do what’s in your control; hand over outcomes to the Controller of all."}},
+  afraid:{quran:{ar:"لَا تَحْزَنْ إِنَّ ٱللَّهَ مَعَنَا",en:"Do not grieve; indeed Allah is with us.",ref:"Q 9:40"},hadith:{en:"Do not wish to meet the enemy; ask Allah for safety.",ref:"Bukhārī/Muslim (paraphr.)"},dua:{ar:"اللهم إنّي أعوذ بك من الهمّ والحَزَن",tr:"Allāhumma innī aʿūdhu bika mina’l-ḥammi wa’l-ḥazan",en:"O Allah, I seek refuge in You from worry and grief."},teaching:{by:"Abū Bakr (attr.)",text:"Courage is trust: step forward while the heart leans on Allah."}},
+  angry:{quran:{ar:"وَالْكَاظِمِينَ الْغَيْظَ وَالْعَافِينَ عَنِ النَّاسِ",en:"Those who restrain anger and pardon people.",ref:"Q 3:134"},hadith:{en:"If one becomes angry, let him remain silent.",ref:"Musnad Aḥmad (paraphr.)"},dua:{ar:"أعوذ بالله من الشيطان الرجيم",tr:"Aʿūdhu billāhi mina’sh-shayṭāni’r-rajīm",en:"I seek refuge with Allah from the accursed Satan."},teaching:{by:"ʿUmar ibn al-Khaṭṭāb (attr.)",text:"Power is to master the self when it surges."}},
+  lonely:{quran:{ar:"وَهُوَ مَعَكُمْ أَيْنَ مَا كُنتُمْ",en:"He is with you wherever you are.",ref:"Q 57:4"},hadith:{en:"A person is upon the way of his close friend—choose carefully.",ref:"Tirmidhī (paraphr.)"},dua:{ar:"اللهم آنِس وحشتي واملأ قلبي بذكرك",tr:"Allāhumma ānis waḥshatī wa’mlaʾ qalbī bidhikrik",en:"O Allah, bring me comfort in loneliness and fill my heart with Your remembrance."},teaching:{by:"Rūmī (adapted)",text:"The heart’s companionship is remembrance—the Friend is nearer than near."}},
+  burnout:{quran:{ar:"لَا يُكَلِّفُ ٱللَّهُ نَفْسًا إِلَّا وُسْعَهَا",en:"Allah does not burden a soul beyond its capacity.",ref:"Q 2:286"},hadith:{en:"Your soul has a right over you—so give it its due.",ref:"Bukhārī (paraphr.)"},dua:{ar:"اللهم قوِّني ولا تكلني إلى نفسي طرفة عين",tr:"Allāhumma qawwīnī wa lā takilnī ilā nafsī ṭarfata ʿayn",en:"O Allah, strengthen me and do not leave me to myself for the blink of an eye."},teaching:{by:"Abū Zayd al-Balkhī (adapted)",text:"Alternate effort and rest; body and soul both need maintenance."}},
+  guilty:{quran:{ar:"لَا تَقْنَطُوا مِن رَّحْمَةِ ٱللَّهِ",en:"Do not despair of Allah’s mercy.",ref:"Q 39:53"},hadith:{en:"The best of those who err are those who repent.",ref:"Tirmidhī 2499 (paraphr.)"},dua:{ar:"رَبِّ اغْفِرْ لِي وَتُبْ عَلَيَّ",tr:"Rabbi’ghfir lī wa tub ʿalayya",en:"My Lord, forgive me and accept my repentance."},teaching:{by:"Ibn al-Qayyim (adapted)",text:"Let remorse move you to admit, stop, resolve, and repair—then walk on with light."}},
+  jealous:{quran:{ar:"أَمْ يَحْسُدُونَ ٱلنَّاسَ عَلَىٰ مَا آتَىٰهُمُ ٱللَّهُ مِن فَضْلِهِ",en:"Do they envy people for what Allah has given them of His bounty?",ref:"Q 4:54"},hadith:{en:"Do not envy… and do not inflate prices over one another…",ref:"Muslim (paraphr.)"},dua:{ar:"اللهم ارزقني قلبًا سليمًا ونفسًا مطمئنة",tr:"Allāhumma’rzuqnī qalban salīman wa nafsan muṭmaʾinnah",en:"O Allah, grant me a sound heart and a tranquil soul."},teaching:{by:"al-Ghazālī (adapted)",text:"Cure envy by praying for the one envied and recalling the Giver’s wisdom."}},
+  impatient:{quran:{ar:"وَٱصْبِرْ وَمَا صَبْرُكَ إِلَّا بِٱللَّهِ",en:"Be patient—your patience is only through Allah.",ref:"Q 16:127"},hadith:{en:"Whoever seeks to be patient, Allah will make him patient.",ref:"Bukhārī/Muslim (paraphr.)"},dua:{ar:"اللهم ارزقني صبرًا جميلًا",tr:"Allāhumma’rzuqnī ṣabran jamīlan",en:"O Allah, grant me beautiful patience."},teaching:{by:"Abū Zayd al-Balkhī (adapted)",text:"Train patience by small delays and breaths; hearts can learn steadiness."}},
+  overwhelmed:{quran:{ar:"قَالَ لَا تَخَافَا إِنَّنِي مَعَكُمَا أَسْمَعُ وَأَرَىٰ",en:"He said: Do not fear; I am with you both—I hear and I see.",ref:"Q 20:46"},hadith:{en:"Allah loves that when one of you does a deed, he perfects it.",ref:"Bayhaqī (paraphr.)"},dua:{ar:"اللهم لا سهل إلا ما جعلته سهلًا",tr:"Allāhumma lā sahla illā mā jaʿaltahu sahlā",en:"O Allah, nothing is easy except what You make easy."},teaching:{by:"Ibn al-Qayyim (adapted)",text:"Break burdens into small trusts—one step with tawakkul at a time."}},
+  ashamed:{quran:{ar:"وَٱللَّهُ يُرِيدُ أَن يَتُوبَ عَلَيْكُمْ",en:"Allah wants to turn to you in mercy.",ref:"Q 4:27"},hadith:{en:"Modesty is part of faith.",ref:"Bukhārī/Muslim (paraphr.)"},dua:{ar:"اللهم استر عيوبي وأمِّن روعي واغفر ذنبي",tr:"Allāhumma’stur ʿuyūbī wa ammin rawʿī w’ghfir dhanbī",en:"O Allah, conceal my faults, calm my fear, and forgive my sin."},teaching:{by:"al-Ghazālī (adapted)",text:"Let ḥayāʾ lead to reform, not despair; doors of tawbah are open."}},
+  disappointed:{quran:{ar:"عَسَىٰ أَن تَكْرَهُوا شَيْئًا وَهُوَ خَيْرٌ لَّكُمْ",en:"You may dislike a thing while it is good for you.",ref:"Q 2:216"},hadith:{en:"What missed you was never going to hit you.",ref:"Tirmidhī (paraphr.)"},dua:{ar:"قَدَّرَ اللَّهُ وَمَا شَاءَ فَعَل",tr:"Qaddarallāhu wa mā shāʾa faʿal",en:"Allah decreed, and what He wills, He does."},teaching:{by:"ʿAlī (attr.)",text:"Disappointment becomes wisdom when entrusted to Allah’s decree."}},
+  exhausted:{quran:{ar:"وَخُلِقَ ٱلْإِنسَانُ ضَعِيفًا",en:"Man was created weak.",ref:"Q 4:28"},hadith:{en:"Your body has a right over you.",ref:"Bukhārī (paraphr.)"},dua:{ar:"اللهم قوِّني وبارك لي في صحتي ونومي",tr:"Allāhumma qawwīnī wa bārik lī fī ṣiḥatī wa nawmi",en:"O Allah, strengthen me and bless my health and sleep."},teaching:{by:"Abū Zayd al-Balkhī (adapted)",text:"Rest restores resolve; renew your worship and work after renewal."}},
+  insecure:{quran:{ar:"وَلَقَدْ كَرَّمْنَا بَنِيٓ آدَمَ",en:"We have honored the children of Adam.",ref:"Q 17:70"},hadith:{en:"Allah does not look at your forms, but at your hearts and deeds.",ref:"Muslim (paraphr.)"},dua:{ar:"اللهم ثبّت قلبي على دينك",tr:"Allāhumma thabbit qalbī ʿalā dīnik",en:"O Allah, make my heart firm upon Your religion."},teaching:{by:"Ibn al-Qayyim (adapted)",text:"Honor is bestowed by Allah—seek worth in sincerity and good action."}},
+  remorseful:{quran:{ar:"إِلَّا مَن تَابَ وَآمَنَ وَعَمِلَ عَمَلًا صَالِحًا",en:"Except those who repent, believe, and do righteous deeds.",ref:"Q 25:70"},hadith:{en:"Regret is repentance.",ref:"Ibn Mājah (paraphr.)"},dua:{ar:"رَبِّ تُبْ عَلَيَّ إِنَّكَ أَنتَ التَّوَّابُ الرَّحِيمُ",tr:"Rabbi tub ʿalayya innaka anta’t-Tawwābu’r-Raḥīm",en:"My Lord, turn to me in forgiveness—You are the Ever-Accepting, Most Merciful."},teaching:{by:"Ibn al-Qayyim (adapted)",text:"Let remorse drive repair—restore rights and keep walking toward the Most Merciful."}},
+  restless:{quran:{ar:"أَلَمْ يَأْنِ لِلَّذِينَ آمَنُوا أَن تَخْشَعَ قُلُوبُهُمْ",en:"Has the time not come for believers that their hearts should be humbled?",ref:"Q 57:16"},hadith:{en:"Remember Allah much; it polishes the heart.",ref:"various (paraphr.)"},dua:{ar:"اللهم اطمئنّ قلبي بذكرك",tr:"Allāhumma itmaʾinna qalbī bidhikrik",en:"O Allah, soothe my heart with Your remembrance."},teaching:{by:"Rūmī (adapted)",text:"Restlessness is the heart calling for its Beloved—answer with remembrance."}},
+
+  curious:{quran:{ar:"وَقُل رَّبِّ زِدْنِي عِلْمًا",en:"My Lord, increase me in knowledge.",ref:"Q 20:114"},hadith:{en:"Who seeks knowledge, Allah eases his path to Paradise.",ref:"Muslim (paraphr.)"},dua:{ar:"اللهم علِّمنا ما ينفعنا وانفعنا بما علَّمتنا",tr:"Allāhumma ʿallimnā mā yanfaʿunā w’anfaʿnā bimā ʿallamtanā",en:"O Allah, teach us what benefits us and benefit us by what You have taught us."},teaching:{by:"al-Ghazālī (adapted)",text:"Seek knowledge that reforms the heart and guides action."}},
+  bored:{quran:{ar:"وَالْعَصْرِ • إِنَّ ٱلْإِنسَانَ لَفِي خُسْرٍ",en:"By time—surely man is in loss…",ref:"Q 103:1–2"},hadith:{en:"Seize five before five: life, health, time…",ref:"Ḥākim (paraphr.)"},dua:{ar:"اللهم بارك لي في وقتي",tr:"Allāhumma bārik lī fī waqtī",en:"O Allah, bless my time."},teaching:{by:"Ibn al-Qayyim (adapted)",text:"Fill the hours with intention; empty time drains the heart."}},
+  surprised:{quran:{ar:"وَعَسَىٰ أَنْ تَكْرَهُوا شَيْئًا وَهُوَ خَيْرٌ لَّكُمْ",en:"You may dislike a thing while it is good for you.",ref:"Q 2:216"},hadith:{en:"What struck you was never going to miss you…",ref:"Tirmidhī (paraphr.)"},dua:{ar:"قَدَّرَ اللَّهُ وَمَا شَاءَ فَعَل",tr:"Qaddarallāhu wa mā shāʾa faʿal",en:"Allah decreed, and what He wills He does."},teaching:{by:"ʿAlī (attr.)",text:"Unexpected turns reveal where hearts rely."}},
+  confused:{quran:{ar:"وَعَلَى ٱللَّهِ فَتَوَكَّلُوا",en:"Put your trust in Allah.",ref:"Q 5:23"},hadith:{en:"Consult your heart—even if people give you opinions.",ref:"Aḥmad (paraphr.)"},dua:{ar:"اللهم ألهمني رشدي وأعذني من شرّ نفسي",tr:"Allāhumma alhimnī rushdī wa aʿidhnī min sharri nafsī",en:"O Allah, inspire me with right guidance and protect me from my ego’s harm."},teaching:{by:"al-Ghazālī (adapted)",text:"When unclear, purify intention, consult the wise, then choose with tawakkul."}},
+  thoughtful:{quran:{ar:"يَتَفَكَّرُونَ فِي خَلْقِ ٱلسَّمَاوَاتِ وَٱلْأَرْضِ",en:"They reflect on the creation of the heavens and earth.",ref:"Q 3:191"},hadith:{en:"An hour of reflection may surpass much worship (reported).",ref:"attributed report"},dua:{ar:"رَبَّنَا مَا خَلَقْتَ هَٰذَا بَاطِلًا سُبْحَانَكَ",tr:"Rabbana mā khalaqta hādhā bāṭilan subḥānaka",en:"Our Lord, You did not create this in vain—Glory be to You."},teaching:{by:"Ibn al-Qayyim (adapted)",text:"Reflection turns signs into guidance and deeds into light."}},
+  nostalgic:{quran:{ar:"وَلَلْآخِرَةُ خَيْرٌ لَّكَ مِنَ ٱلْأُولَىٰ",en:"Surely the latter is better for you than the former.",ref:"Q 93:4"},hadith:{en:"Love people for their deeds, not their years (advice).",ref:"advice, paraphr."},dua:{ar:"اللهم اجعل خير أيّامنا خواتيمها",tr:"Allāhumma’jʿal khayra ayyāminā khawātīmahā",en:"O Allah, make the best of our days the last of them."},teaching:{by:"Rūmī (adapted)",text:"Let longing point you forward to the One you truly miss."}},
+  reflective:{quran:{ar:"سَنُرِيهِمْ آيَاتِنَا فِي الْآفَاقِ وَفِي أَنفُسِهِمْ",en:"We will show them Our signs in the horizons and in themselves.",ref:"Q 41:53"},hadith:{en:"The intelligent one calls his soul to account and works for what’s after death.",ref:"Tirmidhī (paraphr.)"},dua:{ar:"اللهم نوِّر بصيرتي ووفِّقني لحسن العمل",tr:"Allāhumma nawvir baṣīratī wa waffiqnī li-ḥusni’l-ʿamal",en:"O Allah, enlighten my insight and grant me excellence in action."},teaching:{by:"al-Ghazālī (adapted)",text:"Self-accounting refines the path; reflection is the mirror of the heart."}},
+  trusting:{quran:{ar:"وَعَلَى ٱللَّهِ فَلْيَتَوَكَّلِ ٱلْمُؤْمِنُونَ",en:"Let the believers place their trust in Allah.",ref:"Q 64:13"},hadith:{en:"If you relied on Allah as you should, He would sustain you as He sustains the birds.",ref:"Tirmidhī 2344 (paraphr.)"},dua:{ar:"تَوَكَّلْتُ عَلَى اللَّهِ حَسْبِيَ اللَّهُ",tr:"Tawakkaltu ʿalā Allāh, ḥasbiyallāh",en:"I rely upon Allah; Allah is sufficient for me."},teaching:{by:"Ibn al-Qayyim (adapted)",text:"Take the means and rest the heart with the One who commands the means."}}
+};
+
+/* ---------- element refs ---------- */
+const selectEl=document.getElementById('feelingSelect');
+const tabsEl=document.getElementById('tabs');
+const chiprowEl=document.getElementById('chiprow');
+const qAr=document.getElementById('quranAr');
+const qEn=document.getElementById('quranEn');
+const qRef=document.getElementById('quranRef');
+const player=document.getElementById('player');
+const nowPlaying=document.getElementById('nowPlaying');
+const hText=document.getElementById('hadithText');
+const hRef=document.getElementById('hadithRef');
+const tBy=document.getElementById('teachBy');
+const tText=document.getElementById('teachText');
+const dAr=document.getElementById('duaAr');
+const dTr=document.getElementById('duaTr');
+const dEn=document.getElementById('duaEn');
+
+let currentGroup=Object.keys(FEELINGS)[0];
+let selectedFeeling='';
+let playlist=[];
+
+/* utils to find which group a feeling is in */
+function findGroupFor(key){
+  for(const g of Object.keys(FEELINGS)){
+    if(FEELINGS[g].some(f=>f.key===key)) return g;
+  }
+  return null;
+}
+
+/* build dropdown */
+Object.values(FEELINGS).flat().forEach(f=>{
+  const opt=document.createElement('option');opt.value=f.key;opt.textContent=f.label;selectEl.appendChild(opt);
+});
+
+/* tabs */
+Object.keys(FEELINGS).forEach(g=>{
+  const b=document.createElement('button'); b.className='tab'+(g===currentGroup?' active':''); b.textContent=g;
+  b.onclick=()=>{currentGroup=g; renderChips(); setTabs();}; tabsEl.appendChild(b);
+});
+function setTabs(){[...tabsEl.children].forEach((x,i)=>x.classList.toggle('active',Object.keys(FEELINGS)[i]===currentGroup));}
+
+/* chips (emoji feeling buttons) */
+function renderChips(){
+  chiprowEl.innerHTML='';
+  FEELINGS[currentGroup].forEach(f=>{
+    const c=document.createElement('button');
+    c.className='chip'+(f.key===selectedFeeling?' active':'');
+    c.setAttribute('data-key', f.key);
+    c.innerHTML=`<span>${f.emoji}</span>${f.label}`;
+    c.onclick=()=>showFeeling(f.key,true);  // user initiated -> autoplay
+    chiprowEl.appendChild(c);
+  });
+}
+renderChips(); setTabs();
+
+/* toolbar actions */
+document.getElementById('findBtn').onclick=()=>showFeeling(selectEl.value,true);
+document.getElementById('printBtn').onclick=()=>window.print();
+selectEl.addEventListener('change',()=>showFeeling(selectEl.value,true));
+
+/* card buttons */
+document.getElementById('quranRead').onclick=()=>tts(`${qAr.textContent} ${qEn.textContent}`);
+document.getElementById('quranCopy').onclick=()=>copyText(`${qAr.textContent}\n${qEn.textContent}\n${qRef.textContent}`);
+document.getElementById('hadithRead').onclick=()=>tts(hText.textContent);
+document.getElementById('hadithCopy').onclick=()=>copyText(`${hText.textContent}\n${hRef.textContent}`);
+document.getElementById('teachRead').onclick=()=>tts(`${tBy.textContent}: ${tText.textContent}`);
+document.getElementById('teachCopy').onclick=()=>copyText(`${tBy.textContent}: ${tText.textContent}`);
+document.getElementById('duaReadEn').onclick=()=>tts(dEn.textContent);
+document.getElementById('duaCopy').onclick=()=>copyText(`${dAr.textContent}\n${dTr.textContent}\n${dEn.textContent}`);
+
+/* highlight helper */
+function highlightActiveChip(){
+  // remove active from all chips
+  chiprowEl.querySelectorAll('.chip').forEach(btn=>btn.classList.remove('active'));
+  // add to the matching chip if visible in current group
+  const btn=[...chiprowEl.querySelectorAll('.chip')].find(b=>b.getAttribute('data-key')===selectedFeeling);
+  if(btn) btn.classList.add('active');
+}
+
+/* show feeling (autoplay if userInitiated=true) */
+function showFeeling(key,userInitiated=false){
+  if(!key || !D[key]){ resetCards(); return; }
+  selectedFeeling = key;
+
+  // sync dropdown selection
+  selectEl.value = key;
+
+  // if the selected feeling is in another tab group, switch to it
+  const g = findGroupFor(key);
+  if(g && g !== currentGroup){
+    currentGroup = g;
+    renderChips();
+    setTabs();
+  } else {
+    // ensure current chip highlight updates
+    highlightActiveChip();
+  }
+
+  // Qur'an
+  const d=D[key];
+  qAr.textContent=`“${d.quran?.ar||''}”`; qEn.textContent=`“${d.quran?.en||''}”`; qRef.textContent=d.quran?.ref||'';
+  // Playlist
+  playlist = d.quran?.ref ? parseRefToAyahs(d.quran.ref).map(({s,a})=>ayahMp3(s,a)) : [];
+  nowPlaying.textContent = d.quran?.ref ? `Now queued: ${d.quran.ref} (Al-Ḥuṣarī)` : '';
+  player.src='';
+
+  // Hadith / Teaching / Dua
+  hText.textContent = d.hadith?.en || '';  hRef.textContent = d.hadith?.ref || '';
+  tBy.textContent = d.teaching?.by || '—';  tText.textContent = d.teaching?.text || '';
+  dAr.textContent = d.dua?.ar || '';        dTr.textContent = d.dua?.tr || ''; dEn.textContent = d.dua?.en || '';
+
+  // autoplay after user gesture
+  if(userInitiated && playlist.length){
+    playSeq(playlist);
+  }
+}
+function resetCards(){
+  qAr.textContent='Select a feeling above.'; qEn.textContent=''; qRef.textContent='';
+  hText.textContent=''; hRef.textContent=''; tBy.textContent='—'; tText.textContent='';
+  dAr.textContent=''; dTr.textContent=''; dEn.textContent=''; playlist=[]; player.src=''; nowPlaying.textContent='';
+  selectedFeeling=''; highlightActiveChip();
+}
+
+/* Manual controls */
+document.getElementById('playBtn').onclick=()=>playSeq(playlist);
+document.getElementById('stopBtn').onclick=()=>{player.pause();player.currentTime=0;};
+
+/* queue sequential ayah mp3s */
+function playSeq(urls){
+  if(!urls?.length){alert('No recitation for this selection.');return;}
+  let i=0; const next=()=>{ if(i>=urls.length) return; player.src=urls[i++]; player.play().catch(()=>{}); };
+  player.onended=next; next();
+}
+
+/* Default view (no autoplay until user acts) */
+showFeeling('');
+</script>
+</body>
+</html>
